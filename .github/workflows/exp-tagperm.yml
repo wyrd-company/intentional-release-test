@@ -1,0 +1,23 @@
+name: exp-tagperm
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: shell commands to run
+        required: true
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CMD: ${{ inputs.cmd }}
+        run: |
+          git config user.name exp; git config user.email exp@example.invalid
+          bash -c "$CMD" 2>&1
