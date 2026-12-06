@@ -6,6 +6,20 @@
       "release_unit": "demo",
       "follows": [],
       "consumer_path": {}
+    },
+    "github-action-major-tag": {
+      "kind": "github-action-major-tag",
+      "release_unit": "demo",
+      "follows": [],
+      "consumer_path": {}
+    }
+  },
+  "hooks": {
+    "docs": {
+      "release_unit": "demo",
+      "follows": [
+        "github-release"
+      ]
     }
   },
   "environments": [],
@@ -18,6 +32,10 @@
   "workflows": {
     "built": "release.yml",
     "smoked:github-release": "smoke.yml",
-    "published:github-release": "publish-github-release.yml"
+    "smoked:github-action-major-tag": "smoke.yml",
+    "published:github-release": "publish-github-release.yml",
+    "published:github-action-major-tag": "publish-github-action-major-tag.yml",
+    "ran:docs": "run-docs.yml",
+    "announced": "announce.yml"
   }
 }
