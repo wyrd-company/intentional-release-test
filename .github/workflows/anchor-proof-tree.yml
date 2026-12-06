@@ -1,8 +1,8 @@
-name: Anchor proof tree 3
+name: Anchor proof tree 4
 on: workflow_dispatch
 permissions: {}
 jobs:
   marker:
     runs-on: ubuntu-24.04
     steps:
-      - run: echo 3
+      - run: echo 4
