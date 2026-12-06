@@ -8,7 +8,9 @@ const semver =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][\da-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][\da-zA-Z-]*))*))?(?:\+[\da-zA-Z-]+(?:\.[\da-zA-Z-]+)*)?$/;
 const current = semver.exec(version);
 if (!current || current[4]) {
-  throw new Error("The published Action version must be a stable SemVer version.");
+  throw new Error(
+    "The published Action version must be a stable SemVer version.",
+  );
 }
 
 const olderThanCurrent = (recordedVersion) => {
@@ -25,9 +27,13 @@ const olderThanCurrent = (recordedVersion) => {
 };
 
 const releaseOf = (tag, sha) => {
-  const verification = spawnSync("intentional", ["verify", "--json", "--", tag], {
-    encoding: "utf8",
-  });
+  const verification = spawnSync(
+    "intentional",
+    ["verify", "--json", "--", tag],
+    {
+      encoding: "utf8",
+    },
+  );
   if (verification.status !== 0) return [];
   const result = JSON.parse(verification.stdout);
   return result.verified && !result.baseline && result.target === sha
@@ -48,7 +54,11 @@ const isOlderUnitTag = (tag) => {
 for (const line of readFileSync(0, "utf8").trim().split("\n")) {
   if (!line) continue;
   const [sha, ref] = line.split("\t");
-  if (ref === own || (ref.startsWith(prefix) && releaseOf(ref.slice(prefix.length), sha).some(isOlderUnitTag))) {
+  if (
+    ref === own ||
+    (ref.startsWith(prefix) &&
+      releaseOf(ref.slice(prefix.length), sha).some(isOlderUnitTag))
+  ) {
     console.log(line);
   }
 }

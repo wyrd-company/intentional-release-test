@@ -1,6 +1,6 @@
 # Release anchor proof
 
-Run this from a clean checkout of `main` on the dedicated test repository with Intentional 0.5.1 on PATH. The fixture under this directory was rendered with Intentional Release's Toha template. The fixture contains the cut and its helpers verbatim. `publish.sh` is the Git push step from the rendered major-tag workflow verbatim.
+Run this from a clean checkout of `main` on the dedicated test repository with Intentional 0.5.1 on PATH. The fixture is a snapshot of the rendered cut and its helpers from Intentional Release at `d9f5e33`. `publish.sh` is the Git push step from that revision's rendered major-tag workflow. The recorded runs used the same cut and publisher bytes and an earlier formatting of `older-anchors.mjs` with different line wrapping and trailing commas. The fixture now matches the reviewed revision's formatting. The formatting sync did not require repeating the hosted runs.
 
 | Maintainer command | Dispatch scenario | What the run verifies |
 | --- | --- | --- |
