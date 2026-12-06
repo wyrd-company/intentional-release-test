@@ -70,8 +70,6 @@ jobs:
         include:
           - name: "linux-x86_64"
             runner: "ubuntu-latest"
-          - name: "linux-arm64"
-            runner: "ubuntu-24.04-arm"
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
@@ -139,29 +137,29 @@ jobs:
           mkdir -p "$RUNNER_TEMP/prepared-release/files"
           echo "STAGED=$RUNNER_TEMP/prepared-release/files" >>"$GITHUB_ENV"
           cp -- "$NOTES" "$RUNNER_TEMP/prepared-release/release-notes.md"
-      - name: Download the builds
+      - name: Download the linux-x86_64 build
         if: steps.verify.outputs.answer == 'run' && contains(fromJSON(env.TARGETS), 'github-release')
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: release-files-*
-          path: ${{ runner.temp }}/builds
+          name: release-files-linux-x86_64
+          path: ${{ runner.temp }}/builds/linux-x86_64
       - name: Collect the GitHub Release's files and write SHA256SUMS
         if: steps.verify.outputs.answer == 'run' && contains(fromJSON(env.TARGETS), 'github-release')
         env:
-          BUILDS: "linux-x86_64 linux-arm64"
+          BUILDS: "linux-x86_64"
         run: |
           # Every build must have written files, and a release's files share
           # one folder, so each name comes from one build.
           read -r -a builds <<<"$BUILDS"
           mkdir -p "$RUNNER_TEMP/builds" "$STAGED/github-release"
           for folder in "$RUNNER_TEMP"/builds/*; do
-            if [[ -e "$folder" && " ${builds[*]} " != *" ${folder##*/release-files-} "* ]]; then
+            if [[ -e "$folder" && " ${builds[*]} " != *" ${folder##*/} "* ]]; then
               echo "::error::${folder##*/} is from no build release.yml runs."
               exit 1
             fi
           done
           for build in "${builds[@]}"; do
-            folder="$RUNNER_TEMP/builds/release-files-$build"
+            folder="$RUNNER_TEMP/builds/$build"
             if [[ ! -d "$folder" || -z "$(find "$folder" -type f -print -quit)" ]]; then
               echo "::error::The build $build wrote no files."
               exit 1
