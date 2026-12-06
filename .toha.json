@@ -12,7 +12,8 @@
           "greeting=checkpoint"
         ],
         "github_release_builds": [
-          "linux-x86_64 ubuntu-latest"
+          "linux-x86_64 ubuntu-latest",
+          "linux-arm64 ubuntu-24.04-arm"
         ],
         "github_release_recipe": "./.github/actions/build-release",
         "github_release_smoke_recipe": "./.github/actions/smoke-release",
@@ -208,7 +209,7 @@
           "origin": "toha"
         },
         ".github/workflows/release.yml": {
-          "blob": "60b42a6c46ca1f00ad55ef431499fe6be4f861da",
+          "blob": "ffc791a9461a54133d4e1f0944e7938d62b2504e",
           "mode": "100644",
           "origin": "toha"
         },
@@ -218,7 +219,7 @@
           "origin": "toha"
         },
         ".github/workflows/smoke.yml": {
-          "blob": "62f38d40b34be94a9cb4cf5f75b212080e110efa",
+          "blob": "9b73a4d726aeeb17825ffe5f9c3c610c412c21b9",
           "mode": "100644",
           "origin": "toha"
         },

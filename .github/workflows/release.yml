@@ -70,6 +70,8 @@ jobs:
         include:
           - name: "linux-x86_64"
             runner: "ubuntu-latest"
+          - name: "linux-arm64"
+            runner: "ubuntu-24.04-arm"
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
@@ -146,7 +148,7 @@ jobs:
       - name: Collect the GitHub Release's files and write SHA256SUMS
         if: steps.verify.outputs.answer == 'run' && contains(fromJSON(env.TARGETS), 'github-release')
         env:
-          BUILDS: "linux-x86_64"
+          BUILDS: "linux-x86_64 linux-arm64"
         run: |
           # Every build must have written files, and a release's files share
           # one folder, so each name comes from one build.
