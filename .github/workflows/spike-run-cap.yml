@@ -1,0 +1,27 @@
+# Scratch workflow for the release hook spike: a caller that grants less than
+# its called workflow asks for. Removed once the spike is recorded.
+name: Spike run cap
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        required: true
+        type: string
+      step:
+        required: true
+        type: string
+permissions: {}
+jobs:
+  hook:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/spike-hook-write.yml
+  report:
+    needs: hook
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report
+        env:
+          HOOK_RESULT: ${{ needs.hook.result }}
+        run: echo "hook=$HOOK_RESULT"

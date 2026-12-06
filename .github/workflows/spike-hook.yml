@@ -1,0 +1,43 @@
+# Scratch workflow for the release hook spike: stands for an owner's workflow
+# that used to start on a tag push. Removed once the spike is recorded.
+name: Spike hook
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag or commit
+        required: true
+        type: string
+permissions: {}
+jobs:
+  context:
+    name: Show context
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Context
+        env:
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW: ${{ github.workflow }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+          INPUTS: ${{ toJSON(inputs) }}
+          EVENT_INPUTS: ${{ toJSON(github.event.inputs) }}
+          FALLBACK: ${{ inputs.ref || github.event.workflow_run.head_branch || github.ref_name }}
+          HAS_TOKEN: ${{ secrets.GITHUB_TOKEN != '' }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          for v in REF REF_NAME REF_TYPE SHA EVENT_NAME WORKFLOW WORKFLOW_REF INPUTS EVENT_INPUTS FALLBACK HAS_TOKEN ATTEMPT; do printf '%s=%s\n' "$v" "${!v}"; done
+  flaky:
+    name: Fail on the first attempt
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail on attempt 1
+        run: |
+          echo "attempt=$GITHUB_RUN_ATTEMPT"
+          if [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then exit 1; fi

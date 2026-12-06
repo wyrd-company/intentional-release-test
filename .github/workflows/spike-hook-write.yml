@@ -1,0 +1,14 @@
+# Scratch workflow for the release hook spike: asks for more than its caller
+# grants. Removed once the spike is recorded.
+name: Spike hook needing write
+on:
+  workflow_call:
+permissions: {}
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Should not start
+        run: echo "started with contents write"
