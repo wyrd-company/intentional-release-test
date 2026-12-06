@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.5
+
+### Fixes
+
+- Verify GitHub Release staging with one build.
+
 ## 0.0.4
 
 ### Features
