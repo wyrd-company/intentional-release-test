@@ -1,0 +1,49 @@
+# Scratch workflow for the release hook spike, round 2: the attempt guard.
+# See wyrd-company/intentional-release docs/assumptions/
+# called-workflow-runs-as-the-dispatched-tag.yml. Removed once recorded.
+name: Spike run hook
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        required: true
+        type: string
+      step:
+        required: true
+        type: string
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      decision: ${{ steps.decide.outputs.decision }}
+      attempt: ${{ steps.decide.outputs.attempt }}
+    steps:
+      - name: Decide
+        id: decide
+        run: |
+          echo "verify ran at attempt $GITHUB_RUN_ATTEMPT"
+          echo "decision=run" >> "$GITHUB_OUTPUT"
+          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+  hook:
+    needs: verify
+    if: needs.verify.outputs.decision == 'run' && needs.verify.outputs.attempt == github.run_attempt
+    permissions:
+      contents: read
+    uses: ./.github/workflows/spike-hook.yml
+    secrets: inherit
+  report:
+    needs: [verify, hook]
+    if: always() && needs.verify.result == 'success' && needs.verify.outputs.decision == 'run'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report
+        env:
+          HOOK_RESULT: ${{ needs.hook.result }}
+          VERIFY_ATTEMPT: ${{ needs.verify.outputs.attempt }}
+        run: |
+          echo "attempt=$GITHUB_RUN_ATTEMPT verify_attempt=$VERIFY_ATTEMPT hook=$HOOK_RESULT"
+          if [ "$HOOK_RESULT" = skipped ] && [ "$VERIFY_ATTEMPT" != "$GITHUB_RUN_ATTEMPT" ]; then
+            echo "::error title=Re-run all jobs::This attempt re-ran jobs without asking Intentional Release whether the hook may run."
+            exit 1
+          fi
