@@ -1,0 +1,96 @@
+name: Build saga proof
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        required: true
+        type: string
+      step:
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+
+jobs:
+  stage:
+    name: Stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24.23.0"
+      - name: Verify dispatch at the release tag
+        env:
+          RELEASE_TAG: ${{ inputs.release }}
+          RELEASE_STEP: ${{ inputs.step }}
+        run: |
+          node --input-type=module <<'JS'
+          const release = process.env.RELEASE_TAG;
+          const step = process.env.RELEASE_STEP;
+          const tagRef = `refs/tags/${release}`;
+          if (process.env.GITHUB_REF !== tagRef || !process.env.GITHUB_WORKFLOW_REF.endsWith(`@${tagRef}`)) {
+            throw new Error("GitHub dispatched the proof workflow away from the release tag");
+          }
+          console.log(`run=${process.env.GITHUB_RUN_ID} attempt=${process.env.GITHUB_RUN_ATTEMPT} ref=${process.env.GITHUB_REF} workflow_ref=${process.env.GITHUB_WORKFLOW_REF} sha=${process.env.GITHUB_SHA}`);
+          const service = "https://release.intentional.foo";
+          const issuer = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          issuer.searchParams.set("audience", service);
+          const oidc = await fetch(issuer, {
+            headers: { authorization: `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
+          });
+          if (!oidc.ok) throw new Error(`GitHub OIDC HTTP ${oidc.status}`);
+          const { value: jwt } = await oidc.json();
+          const reply = await fetch(`${service}/v1/dispatch-verification`, {
+            method: "POST",
+            headers: { authorization: `Bearer ${jwt}`, "content-type": "application/json" },
+            body: JSON.stringify({ release, step }),
+          });
+          const answer = await reply.json();
+          console.log(`Node ${process.version} POST /v1/dispatch-verification HTTP ${reply.status} ${JSON.stringify(answer)}`);
+          if (reply.status !== 200 || answer.answer !== "run") process.exitCode = 1;
+          JS
+  report:
+    name: Report
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail only the first report
+        if: github.run_attempt == '1'
+        run: |
+          echo 'Intentional proof failure before sending the build report'
+          exit 1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24.23.0"
+      - name: Report the already staged build
+        env:
+          RELEASE_TAG: ${{ inputs.release }}
+          RELEASE_STEP: ${{ inputs.step }}
+        run: |
+          node --input-type=module <<'JS'
+          const service = "https://release.intentional.foo";
+          const issuer = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          issuer.searchParams.set("audience", service);
+          const oidc = await fetch(issuer, {
+            headers: { authorization: `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
+          });
+          if (!oidc.ok) throw new Error(`GitHub OIDC HTTP ${oidc.status}`);
+          const { value: jwt } = await oidc.json();
+          const reply = await fetch(`${service}/v1/events`, {
+            method: "POST",
+            headers: { authorization: `Bearer ${jwt}`, "content-type": "application/json" },
+            body: JSON.stringify({
+              type: "StepSucceeded",
+              release: process.env.RELEASE_TAG,
+              step: process.env.RELEASE_STEP,
+              body: { result: { commit: process.env.GITHUB_SHA, targets: {} } },
+            }),
+          });
+          console.log(`Node ${process.version} POST /v1/events StepSucceeded HTTP ${reply.status} run=${process.env.GITHUB_RUN_ID} attempt=${process.env.GITHUB_RUN_ATTEMPT}`);
+          if (reply.status !== 202) console.error(await reply.text());
+          if (reply.status !== 202) process.exitCode = 1;
+          JS

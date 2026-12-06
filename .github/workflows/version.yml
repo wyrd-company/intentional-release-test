@@ -1,0 +1,56 @@
+name: Start saga proof
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+
+jobs:
+  report:
+    name: Report
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24.23.0"
+      - name: Start a Tracked release
+        env:
+          RELEASE_TAG: ${{ inputs.release }}
+        run: |
+          node --input-type=module <<'JS'
+          const release = process.env.RELEASE_TAG;
+          if (release !== "v0.0.1-saga.10") throw new Error("Unexpected proof tag");
+          const service = "https://release.intentional.foo";
+          const issuer = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          issuer.searchParams.set("audience", service);
+          const oidc = await fetch(issuer, {
+            headers: { authorization: `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
+          });
+          if (!oidc.ok) throw new Error(`GitHub OIDC HTTP ${oidc.status}`);
+          const { value: jwt } = await oidc.json();
+          const reply = await fetch(`${service}/v1/events`, {
+            method: "POST",
+            headers: { authorization: `Bearer ${jwt}`, "content-type": "application/json" },
+            body: JSON.stringify({
+              type: "ReleaseStarted",
+              release,
+              body: { plan: {
+                level: "tracked",
+                units: [{ id: "saga-proof", version: "0.0.1-saga.10", tag: release }],
+                targets: {},
+                environments: [],
+                gates: ["all-smoked", "release-order", "release-complete"],
+                workflows: { built: "release.yml" },
+              } },
+            }),
+          });
+          console.log(`Node ${process.version} POST /v1/events ReleaseStarted HTTP ${reply.status}`);
+          if (reply.status !== 202) console.error(await reply.text());
+          if (reply.status !== 202) process.exitCode = 1;
+          JS
