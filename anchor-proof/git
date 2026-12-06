@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Observe the real rendered script's push immediately before sending it.
+set -euo pipefail
+if [[ "$1" != push ]]; then exec "$PROOF_GIT" "$@"; fi
+arguments=" $* "
+marker=refs/heads/intentional-release/candidate
+next=refs/heads/intentional-release/next
+old_anchor=refs/heads/intentional-release/anchor/anchor-proof/1.0.1
+anchor=refs/heads/intentional-release/anchor/anchor-proof/1.0.2
+tree() {
+  "$PROOF_GIT" rev-parse "$1:.github/workflows"
+}
+expect_matching_tip() {
+  local commit="$1" expected="$2" release_tree tip ref matching=()
+  release_tree="$(tree "$commit")"
+  heads="$("$PROOF_GIT" ls-remote --heads origin)"
+  while IFS=$'\t' read -r tip ref; do
+    "$PROOF_GIT" cat-file -e "$tip^{commit}" || "$PROOF_GIT" fetch --quiet origin "$ref"
+    tip_tree="$(tree "$tip" 2>/dev/null || true)"
+    printf 'Branch %s at %s workflow tree %s\n' "$ref" "$tip" "${tip_tree:-absent}" >&2
+    if [[ "$release_tree" == "$tip_tree" ]]; then matching+=("$ref"); fi
+  done <<<"$heads"
+  test "${matching[*]}" = "$expected"
+  echo "Verified only $expected matches workflow tree $release_tree for $commit." >&2
+}
+case "$SCENARIO" in
+  direct)
+    [[ "$arguments" == *' --atomic '* && "$arguments" == *' HEAD:refs/heads/main '* &&
+      "$arguments" == *":$old_anchor "* && "$arguments" == *' refs/tags/anchor-proof/1.0.1 '* ]]
+    expect_matching_tip HEAD refs/heads/main
+    ;;
+  prepare|rebuild)
+    [[ "$arguments" == *' --atomic '* && "$arguments" == *" HEAD:$next "* &&
+      "$arguments" == *" HEAD:$marker "* ]]
+    expect_matching_tip HEAD refs/heads/main
+    if [[ "$SCENARIO" == rebuild ]]; then
+      old="$("$PROOF_GIT" ls-remote origin "$marker" | cut -f1)"
+      test -n "$old"
+      [[ "$arguments" == *" --force-with-lease=$marker:$old "* ]]
+      test "$(tree "$old")" != "$(tree HEAD)"
+      echo "Verified marker moves from $old with a different workflow tree." >&2
+    fi
+    ;;
+  tag)
+    if [[ "$arguments" == *" :$marker "* ]]; then
+      [[ "$arguments" == *" --force-with-lease=$marker:"* ]]
+      echo "Verified candidate marker deletion uses a lease." >&2
+    else
+      [[ "$arguments" == *' --atomic '* && "$arguments" == *":$anchor "* &&
+        "$arguments" == *' refs/tags/anchor-proof/1.0.2 '* ]]
+      commit="$("$PROOF_GIT" rev-parse 'refs/tags/anchor-proof/1.0.2^{commit}')"
+      expect_matching_tip "$commit" "$marker"
+    fi
+    ;;
+  publish)
+    if [[ "$arguments" == *" :$anchor "* || "$arguments" == *" :$old_anchor "* ]]; then
+      [[ "$arguments" == *' --force-with-lease=refs/heads/intentional-release/anchor/'* ]]
+      echo "Verified anchor deletion uses a lease." >&2
+    else
+      [[ "$arguments" == *' --force-with-lease=refs/tags/anchor-proof/1:'* &&
+        "$arguments" == *":refs/tags/anchor-proof/1 "* ]]
+      old="$("$PROOF_GIT" rev-parse 'refs/tags/anchor-proof/1^{commit}')"
+      test "$(tree "$old")" != "$(tree HEAD)"
+      echo "Verified the current major tag has different workflow files." >&2
+      expect_matching_tip HEAD "$anchor"
+    fi
+    ;;
+  *) exit 2 ;;
+esac
+exec "$PROOF_GIT" "$@"

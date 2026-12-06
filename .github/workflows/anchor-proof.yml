@@ -1,0 +1,29 @@
+name: Release anchor proof
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Prepared harness scenario
+        type: choice
+        required: true
+        options: [direct, prepare, rebuild, tag, publish]
+
+permissions:
+  contents: write
+
+jobs:
+  prove:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.scenario == 'publish' && 'refs/tags/anchor-proof/1.0.2' || 'refs/heads/main' }}
+          fetch-depth: 0
+          persist-credentials: ${{ inputs.scenario != 'publish' }}
+      - uses: ./.github/actions/intentional-release/install
+      - name: Run the rendered release write
+        env:
+          SCENARIO: ${{ inputs.scenario }}
+          GH_TOKEN: ${{ inputs.scenario == 'publish' && github.token || '' }}
+        run: bash anchor-proof/run.sh "$SCENARIO"
