@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.3
+
+### Features
+
+- Say which release the docs describe.
+
 ## 0.0.2
 
 ### Features
