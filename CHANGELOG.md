@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.7
+
+### Features
+
+- Confirm paired dispatches start together (task 31).
+
 ## 0.0.6
 
 ### Features
