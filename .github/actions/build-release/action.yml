@@ -1,0 +1,27 @@
+name: Build the demo archive
+description: >-
+  Writes one build's archive of the demo program, with the version from
+  package.json, to the output directory.
+inputs:
+  target:
+    description: The build's name.
+    required: true
+  output-directory:
+    description: The folder to write the build's files to.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Build
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        OUTPUT: ${{ inputs.output-directory }}
+      run: |
+        version="$(jq -r .version package.json)"
+        work="$(mktemp -d)"
+        sed "s/@VERSION@/$version/" bin/demo >"$work/demo"
+        chmod +x "$work/demo"
+        mkdir -p "$OUTPUT"
+        tar -czf "$OUTPUT/demo-$version-$TARGET.tar.gz" -C "$work" demo
+        ls -l "$OUTPUT"

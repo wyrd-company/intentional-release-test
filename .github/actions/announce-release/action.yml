@@ -1,0 +1,31 @@
+name: Announce the demo release
+description: Writes the announcement to the job summary. The checkpoint announces nowhere else.
+inputs:
+  release:
+    description: The release's tag.
+    required: true
+  release-url:
+    description: The public GitHub Release URL, or empty.
+    required: false
+    default: ""
+  notes:
+    description: The Markdown release notes.
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Announce
+      shell: bash
+      env:
+        RELEASE: ${{ inputs.release }}
+        RELEASE_URL: ${{ inputs.release-url }}
+        NOTES: ${{ inputs.notes }}
+      run: |
+        {
+          echo "## Released $RELEASE"
+          echo
+          echo "GitHub Release: ${RELEASE_URL:-none}"
+          echo
+          printf '%s\n' "$NOTES"
+        } | tee -a "$GITHUB_STEP_SUMMARY"

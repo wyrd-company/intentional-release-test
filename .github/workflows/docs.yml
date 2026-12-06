@@ -1,0 +1,40 @@
+# The checkpoint's release hook docs: Intentional Release runs it through
+# run-docs.yml in each release of demo, once the GitHub Release serves it.
+# For the checkpoint's retry scenarios it fails on a run's first attempt while
+# the branch test-fault/hook-<tag> exists.
+name: Publish demo docs
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail while a planted fault exists
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          status=0
+          git ls-remote --exit-code "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/heads/test-fault/hook-$TAG" >/dev/null || status=$?
+          case "$status" in
+            0)
+              if [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]; then
+                echo "::error::Planted fault: test-fault/hook-$TAG exists and this is the run's first attempt."
+                exit 1
+              fi
+              echo "test-fault/hook-$TAG exists, but this is attempt $GITHUB_RUN_ATTEMPT, so the docs publish."
+              ;;
+            2) echo "No planted fault for $TAG." ;;
+            *) echo "::error::Could not read the fault switch (git ls-remote exit $status)."; exit 1 ;;
+          esac
+      - name: Publish the docs
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          echo "Published the demo docs for $TAG at $GITHUB_SHA." | tee -a "$GITHUB_STEP_SUMMARY"

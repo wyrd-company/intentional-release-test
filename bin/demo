@@ -1,0 +1,4 @@
+#!/bin/sh
+# The demo program. The build action writes the release's version in place of
+# the marker below.
+echo "demo @VERSION@"

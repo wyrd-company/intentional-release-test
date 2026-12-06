@@ -1,0 +1,13 @@
+$schema: https://intentional.foo/schemas/config.yml
+contract: contract-2
+release-units:
+  demo:
+    path: .
+    projections:
+      - adapter: npm
+        file: package.json
+        mode: committed
+    tags:
+      primary:
+        role: primary
+        template: "{version}"

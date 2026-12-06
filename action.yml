@@ -1,0 +1,20 @@
+name: Intentional Release checkpoint demo
+description: >-
+  Prints a greeting with the version of the commit it runs from. The
+  checkpoint releases it through its floating major tag.
+inputs:
+  greeting:
+    description: The greeting to print.
+    required: false
+    default: hello
+runs:
+  using: composite
+  steps:
+    - name: Greet
+      shell: bash
+      env:
+        GREETING: ${{ inputs.greeting }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        version="$(jq -r .version "$ACTION_PATH/package.json")"
+        echo "$GREETING from demo $version"

@@ -1,0 +1,28 @@
+# Builds and tests each push to main. version.yml cuts a release after this
+# workflow succeeds for a push to main.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the demo program
+        run: |
+          sh -n bin/demo
+          jq -e .version package.json
+      - name: Run the root Action
+        uses: ./
+        with:
+          greeting: ci

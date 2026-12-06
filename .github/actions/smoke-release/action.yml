@@ -1,0 +1,48 @@
+name: Smoke test the demo archive
+description: >-
+  Installs one build's staged archive and runs it. For the checkpoint's retry
+  scenarios it fails on a run's first attempt while the branch
+  test-fault/smoke-<version> exists.
+inputs:
+  target:
+    description: The build's name.
+    required: true
+  version:
+    description: The version of the release unit.
+    required: true
+  files-directory:
+    description: The checked files downloaded from the draft GitHub Release.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Fail while a planted fault exists
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        status=0
+        git ls-remote --exit-code "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/heads/test-fault/smoke-$VERSION" >/dev/null || status=$?
+        case "$status" in
+          0)
+            if [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]; then
+              echo "::error::Planted fault: test-fault/smoke-$VERSION exists and this is the run's first attempt."
+              exit 1
+            fi
+            echo "test-fault/smoke-$VERSION exists, but this is attempt $GITHUB_RUN_ATTEMPT, so the smoke test runs."
+            ;;
+          2) echo "No planted fault for $VERSION." ;;
+          *) echo "::error::Could not read the fault switch (git ls-remote exit $status)."; exit 1 ;;
+        esac
+    - name: Install and run the build
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        VERSION: ${{ inputs.version }}
+        FILES: ${{ inputs.files-directory }}
+      run: |
+        install="$(mktemp -d)"
+        tar -xzf "$FILES/demo-$VERSION-$TARGET.tar.gz" -C "$install"
+        output="$("$install/demo")"
+        echo "$output"
+        test "$output" = "demo $VERSION"
