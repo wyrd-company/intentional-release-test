@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.6
+
+### Features
+
+- Diagnose the paired dispatch gap (task 31).
+
 ## 0.0.5
 
 ### Fixes
