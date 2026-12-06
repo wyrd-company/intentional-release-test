@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.2
+
+### Features
+
+- Build the demo for x86-64 and ARM Linux.
+
 ## 0.0.1
 
 ### Features
