@@ -1,6 +1,6 @@
 {
   "name": "intentional-release-checkpoint-demo",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "description": "The demo release unit Intentional Release's checkpoint releases end to end."
 }
