@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.4
+
+### Features
+
+- Greet from the Action with the release's version.
+
 ## 0.0.3
 
 ### Features
