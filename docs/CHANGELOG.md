@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6
+
+### Fixes
+
+- Say where to find help.
+
 ## 0.1.5
 
 ### Fixes
