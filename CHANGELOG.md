@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.11
+
+### Fixes
+
+- Say hello again.
+
 ## 0.0.10
 
 ### Fixes
