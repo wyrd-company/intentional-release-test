@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5
+
+### Fixes
+
+- Correct a word in the docs.
+
 ## 0.1.4
 
 ### Fixes
