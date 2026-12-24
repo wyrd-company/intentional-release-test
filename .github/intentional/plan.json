@@ -11,7 +11,7 @@
       "release_unit": "image",
       "follows": [],
       "consumer_path": {
-        "image": "wyrd-company/intentional-release-test",
+        "image": "wyrd-company/intentional-release-test/issue-188",
         "registry": "ghcr.io"
       }
     }

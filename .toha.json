@@ -12,7 +12,7 @@
         "ghcr_build_recipe": "./.github/actions/build-image",
         "ghcr_floating_tags": true,
         "ghcr_from_release": false,
-        "ghcr_image": "wyrd-company/intentional-release-test",
+        "ghcr_image": "wyrd-company/intentional-release-test/issue-188",
         "ghcr_smoke_recipe": "./.github/actions/smoke-image",
         "ghcr_unit": "image",
         "github_release_archives": [],
@@ -129,7 +129,7 @@
       },
       "commit": "f8de2d66b32ecf98f1d95e9d5e8b77bd4e873299",
       "context": {},
-      "generated": "2026-12-23T19:19:53.995857843-08:00[America/Los_Angeles]",
+      "generated": "2026-12-23T19:27:17.101127269-08:00[America/Los_Angeles]",
       "parts": [],
       "paths": {
         ".github/actions/intentional-release/branch-refs.sh": {
@@ -278,7 +278,7 @@
           "origin": "toha"
         },
         ".github/intentional/plan.json": {
-          "blob": "751075043d29115c36cab79502f288178f1d605b",
+          "blob": "fc4c7b5df289816e6768123d1a4db16398be4491",
           "mode": "100644",
           "origin": "toha"
         },
@@ -298,7 +298,7 @@
           "origin": "toha"
         },
         ".github/workflows/build.yml": {
-          "blob": "72f5db6d7e410a253f883edf53d53a9c07860c10",
+          "blob": "ec35b5aab4503028e2592b8d8fc02ae8ec387ba5",
           "mode": "100644",
           "origin": "toha"
         },
@@ -318,7 +318,7 @@
           "origin": "toha"
         },
         ".github/workflows/smoke.yml": {
-          "blob": "5052634795d8dd484cac13ef4400b80f91e9ca7f",
+          "blob": "460ab5f9656b949cfb85fb99903284b160db806d",
           "mode": "100644",
           "origin": "toha"
         },

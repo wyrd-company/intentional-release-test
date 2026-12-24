@@ -153,7 +153,7 @@ jobs:
           descriptor="$RUNNER_TEMP/staged/intentional-release-ghcr-image.json"
           image="$(jq -er '.image' "$descriptor")"
           digest="$(jq -er '.digest' "$descriptor")"
-          if [[ "$image" != "ghcr.io/wyrd-company/intentional-release-test" || ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+          if [[ "$image" != "ghcr.io/wyrd-company/intentional-release-test/issue-188" || ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
             echo "::error::Unexpected GHCR image descriptor in $descriptor."
             exit 1
           fi

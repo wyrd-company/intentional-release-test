@@ -10,7 +10,7 @@ The repository holds three small release units that the [release chain template]
 | --- | --- |
 | `demo` | The program in `bin/demo` and the Action in `action.yml`. Its tags are bare versions, such as `0.1.0`. |
 | `demo-docs` | `docs/`, released through the hook `docs.yml`, which writes to its job summary and publishes nothing. |
-| `image` | `image/`, a container image on `ghcr.io/wyrd-company/intentional-release-test`. |
+| `image` | `image/`, a container image on `ghcr.io/wyrd-company/intentional-release-test/issue-188`. |
 
 The actions in `.github/actions/` whose names start with `build-`, `smoke-` or `announce-` are the repository's own. The chain publishes only inside this repository and its container package.
 

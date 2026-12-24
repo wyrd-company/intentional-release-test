@@ -101,13 +101,13 @@ jobs:
       - name: Build and push candidate image
         uses: "./.github/actions/build-image"
         with:
-          image: "ghcr.io/wyrd-company/intentional-release-test"
+          image: "ghcr.io/wyrd-company/intentional-release-test/issue-188"
           tag: candidate-${{ needs.describe.outputs.commit }}
           version: ${{ fromJSON(needs.describe.outputs.versions)['image'] }}
           digest-file: ${{ runner.temp }}/ghcr-digest.txt
       - name: Verify candidate digest and write staged image descriptor
         env:
-          IMAGE: "ghcr.io/wyrd-company/intentional-release-test"
+          IMAGE: "ghcr.io/wyrd-company/intentional-release-test/issue-188"
           CANDIDATE_TAG: candidate-${{ needs.describe.outputs.commit }}
         run: bash .github/actions/intentional-release/builds/stage-image.sh "$IMAGE" "$CANDIDATE_TAG" "$RUNNER_TEMP/ghcr-digest.txt" "$RUNNER_TEMP/ghcr-staged"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -229,7 +229,7 @@ jobs:
           descriptor="$RUNNER_TEMP/prepared-release/files/ghcr/intentional-release-ghcr-image.json"
           image="$(jq -er '.image' "$descriptor")"
           digest="$(jq -er '.digest' "$descriptor")"
-          if [[ "$image" != "ghcr.io/wyrd-company/intentional-release-test" || ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+          if [[ "$image" != "ghcr.io/wyrd-company/intentional-release-test/issue-188" || ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
             echo "::error::Unexpected GHCR subject in $descriptor."
             exit 1
           fi
