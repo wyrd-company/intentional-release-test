@@ -36,6 +36,7 @@ jobs:
     outputs:
       commit: ${{ steps.describe.outputs.commit }}
       targets: ${{ steps.describe.outputs.targets }}
+      versions: ${{ steps.describe.outputs.versions }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,9 +47,84 @@ jobs:
         with:
           release: ${{ inputs.release }}
 
+  build:
+    # The GitHub Release's files, from this repository's build action.
+    name: Build ${{ matrix.name }}
+    needs: describe
+    if: contains(fromJSON(needs.describe.outputs.targets), 'github-release')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: "linux-x86_64"
+            runner: "ubuntu-latest"
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        uses: "./.github/actions/build-release"
+        with:
+          target: ${{ matrix.name }}
+          output-directory: ${{ runner.temp }}/release-files
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files-${{ matrix.name }}
+          path: ${{ runner.temp }}/release-files/
+          if-no-files-found: error
+          # A re-run of a failed build uploads its files again, and the
+          # prepare job downloads them again when failed jobs are re-run.
+          overwrite: true
+          retention-days: 30
+
+  build-image:
+    # Builds and pushes the candidate container image to GHCR without holding
+    # an OIDC token; stage attests its digest afterwards.
+    name: Build candidate container image
+    needs: describe
+    if: contains(fromJSON(needs.describe.outputs.targets), 'ghcr')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Log in to ghcr.io
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s\n' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Build and push candidate image
+        uses: "./.github/actions/build-image"
+        with:
+          image: "ghcr.io/wyrd-company/intentional-release-test"
+          tag: candidate-${{ needs.describe.outputs.commit }}
+          version: ${{ fromJSON(needs.describe.outputs.versions)['image'] }}
+          digest-file: ${{ runner.temp }}/ghcr-digest.txt
+      - name: Verify candidate digest and write staged image descriptor
+        env:
+          IMAGE: "ghcr.io/wyrd-company/intentional-release-test"
+          CANDIDATE_TAG: candidate-${{ needs.describe.outputs.commit }}
+        run: bash .github/actions/intentional-release/builds/stage-image.sh "$IMAGE" "$CANDIDATE_TAG" "$RUNNER_TEMP/ghcr-digest.txt" "$RUNNER_TEMP/ghcr-staged"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files-ghcr
+          path: ${{ runner.temp }}/ghcr-staged/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
   prepare:
     name: Prepare the staged files
-    needs: describe
+    needs: [describe, build, build-image]
+    if: >-
+      !cancelled() && needs.describe.result == 'success' &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped') &&
+      (needs.build-image.result == 'success' || needs.build-image.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -72,6 +148,23 @@ jobs:
           mkdir -p "$RUNNER_TEMP/prepared-release/files"
           echo "STAGED=$RUNNER_TEMP/prepared-release/files" >>"$GITHUB_ENV"
           cp -- "$NOTES" "$RUNNER_TEMP/prepared-release/release-notes.md"
+      - name: Download the linux-x86_64 build
+        if: contains(fromJSON(env.TARGETS), 'github-release')
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files-linux-x86_64
+          path: ${{ runner.temp }}/builds/linux-x86_64
+      - name: Collect the GitHub Release's files and write SHA256SUMS
+        if: contains(fromJSON(env.TARGETS), 'github-release')
+        env:
+          BUILDS: "linux-x86_64"
+        run: bash .github/actions/intentional-release/builds/collect.sh
+      - name: Download the staged container image descriptor
+        if: contains(fromJSON(env.TARGETS), 'ghcr')
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files-ghcr
+          path: ${{ env.STAGED }}/ghcr
       - name: Save the prepared files for the staging job
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -84,6 +177,10 @@ jobs:
   stage:
     name: Stage
     needs: prepare
+    # Without a condition of its own, GitHub skips this job when any job before
+    # it was skipped, as the build of a target the release leaves out is.
+    if: >-
+      !cancelled() && needs.prepare.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -91,6 +188,7 @@ jobs:
       # OIDC token goes only to GitHub's attestation service.
       id-token: write
       attestations: write
+      packages: write
     outputs:
       staged: ${{ steps.stage.outputs.result }}
     steps:
@@ -122,3 +220,32 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: ${{ runner.temp }}/prepared-release/files/*/*
+      - id: ghcr-subject
+        name: Read the staged container image subject
+        if: >-
+          github.event.repository.private == false &&
+          fromJSON(steps.stage.outputs.result).targets.ghcr != null
+        run: |
+          descriptor="$RUNNER_TEMP/prepared-release/files/ghcr/intentional-release-ghcr-image.json"
+          image="$(jq -er '.image' "$descriptor")"
+          digest="$(jq -er '.digest' "$descriptor")"
+          if [[ "$image" != "ghcr.io/wyrd-company/intentional-release-test" || ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Unexpected GHCR subject in $descriptor."
+            exit 1
+          fi
+          {
+            echo "name=$image"
+            echo "digest=$digest"
+          } >>"$GITHUB_OUTPUT"
+      - name: Log in to ghcr.io
+        if: steps.ghcr-subject.outputs.digest != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s\n' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Attest the container image's build provenance
+        if: steps.ghcr-subject.outputs.digest != ''
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.ghcr-subject.outputs.name }}
+          subject-digest: ${{ steps.ghcr-subject.outputs.digest }}
+          push-to-registry: true
