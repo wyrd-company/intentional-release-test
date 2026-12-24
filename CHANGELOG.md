@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.9
+
+### Fixes
+
+- Release demo with its own files.
+
 ## 0.0.8
 
 ### Features
