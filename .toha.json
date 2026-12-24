@@ -7,8 +7,7 @@
         "announce": true,
         "announce_recipe": "./.github/actions/announce-release",
         "approval": true,
-        "approval_environment": "production",
-        "approval_path": "github-environment",
+        "approval_path": "service",
         "ci_workflow": "CI",
         "cloudflare_worker": false,
         "ghcr_build_recipe": "./.github/actions/build-image",
@@ -131,7 +130,7 @@
       },
       "commit": "f8de2d66b32ecf98f1d95e9d5e8b77bd4e873299",
       "context": {},
-      "generated": "2026-12-23T19:31:31.75831215-08:00[America/Los_Angeles]",
+      "generated": "2026-12-23T19:48:39.896311639-08:00[America/Los_Angeles]",
       "parts": [],
       "paths": {
         ".github/actions/intentional-release/branch-refs.sh": {
@@ -219,11 +218,6 @@
           "mode": "100644",
           "origin": "toha"
         },
-        ".github/actions/intentional-release/release/check-environment.sh": {
-          "blob": "337b349df7f820db5068e4a2e21ee82ec4b94a83",
-          "mode": "100644",
-          "origin": "toha"
-        },
         ".github/actions/intentional-release/release/claim.sh": {
           "blob": "bfcfcd878c7c4fa9d1edcf59d3a89527424732e5",
           "mode": "100644",
@@ -295,7 +289,7 @@
           "origin": "toha"
         },
         ".github/workflows/abandon.yml": {
-          "blob": "1b036ef35fc504fd39a424ebfde66485267158c4",
+          "blob": "fa3f3e90197426e082174d5376f70d367c3550f0",
           "mode": "100644",
           "origin": "toha"
         },
@@ -306,6 +300,11 @@
         },
         ".github/workflows/build.yml": {
           "blob": "ec35b5aab4503028e2592b8d8fc02ae8ec387ba5",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/workflows/promote.yml": {
+          "blob": "cd04c5195316162f0057ae0a4c950a0b1f4b588e",
           "mode": "100644",
           "origin": "toha"
         },
@@ -320,7 +319,7 @@
           "origin": "toha"
         },
         ".github/workflows/release.yml": {
-          "blob": "a48f17f9e1e8328149096fdf7d9e337048697813",
+          "blob": "a05c6fa7d49400af0c8ac8e46dad594cf7968833",
           "mode": "100644",
           "origin": "toha"
         },
@@ -330,7 +329,7 @@
           "origin": "toha"
         },
         ".github/workflows/version.yml": {
-          "blob": "0b5da3028ae1dfec26c0e0c70743d4bc735ae8ae",
+          "blob": "02511a24f6a30a8fe8e7ea12bd1a3da71351ff24",
           "mode": "100644",
           "origin": "toha"
         }
