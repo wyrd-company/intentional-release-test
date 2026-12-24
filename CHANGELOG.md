@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.8
+
+### Features
+
+- Show both units' notes on one GitHub Release.
+
 ## 0.0.7
 
 ### Features
