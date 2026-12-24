@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+### Fixes
+
+- Release the image after approval in the service.
+
 ## 0.1.3
 
 ### Fixes
