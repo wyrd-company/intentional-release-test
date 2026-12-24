@@ -6,26 +6,16 @@
         "after_apply": null,
         "announce": true,
         "announce_recipe": "./.github/actions/announce-release",
-        "approval": true,
-        "approval_path": "service",
+        "approval": false,
         "ci_workflow": "CI",
         "cloudflare_worker": false,
         "ghcr_build_recipe": "./.github/actions/build-image",
         "ghcr_floating_tags": true,
-        "ghcr_from_release": false,
         "ghcr_image": "wyrd-company/intentional-release-test/issue-188",
         "ghcr_smoke_recipe": "./.github/actions/smoke-image",
         "ghcr_unit": "image",
-        "github_release_archives": [],
-        "github_release_builds": [
-          "linux-x86_64 ubuntu-latest"
-        ],
-        "github_release_recipe": "./.github/actions/build-release",
-        "github_release_rehearse": false,
-        "github_release_smoke_recipe": "./.github/actions/smoke-release",
-        "github_release_unit": "demo",
         "hooks": [
-          "docs docs.yml demo-docs"
+          "docs docs.yml demo-docs permissions=contents:write"
         ],
         "release_model": {
           "$schema": "https://intentional.foo/schemas/release-model/1",
@@ -124,13 +114,12 @@
         },
         "requires_pull_requests": false,
         "targets": [
-          "github-release",
           "ghcr"
         ]
       },
-      "commit": "f8de2d66b32ecf98f1d95e9d5e8b77bd4e873299",
+      "commit": "1570c918c2b2f65a501d6f9310f5da04059dadf5",
       "context": {},
-      "generated": "2026-12-23T19:48:39.896311639-08:00[America/Los_Angeles]",
+      "generated": "2026-12-23T20:12:18.18436401-08:00[America/Los_Angeles]",
       "parts": [],
       "paths": {
         ".github/actions/intentional-release/branch-refs.sh": {
@@ -259,7 +248,7 @@
           "origin": "toha"
         },
         ".github/actions/intentional-release/staged/publish-notes.sh": {
-          "blob": "4a096f3c08d57c3802cb19e8f6c38d4b55defaa4",
+          "blob": "eba420f08fcf848a3f196eeba0d7a6ff3593c712",
           "mode": "100644",
           "origin": "toha"
         },
@@ -279,7 +268,7 @@
           "origin": "toha"
         },
         ".github/intentional/plan.json": {
-          "blob": "fc4c7b5df289816e6768123d1a4db16398be4491",
+          "blob": "6cf681fac704ee32e0c5f7cccb7573ac28567b68",
           "mode": "100644",
           "origin": "toha"
         },
@@ -289,7 +278,7 @@
           "origin": "toha"
         },
         ".github/workflows/abandon.yml": {
-          "blob": "fa3f3e90197426e082174d5376f70d367c3550f0",
+          "blob": "1b036ef35fc504fd39a424ebfde66485267158c4",
           "mode": "100644",
           "origin": "toha"
         },
@@ -299,12 +288,7 @@
           "origin": "toha"
         },
         ".github/workflows/build.yml": {
-          "blob": "ec35b5aab4503028e2592b8d8fc02ae8ec387ba5",
-          "mode": "100644",
-          "origin": "toha"
-        },
-        ".github/workflows/promote.yml": {
-          "blob": "cd04c5195316162f0057ae0a4c950a0b1f4b588e",
+          "blob": "350acd629fc78e75c293d6d76f9a4fb04963b6ca",
           "mode": "100644",
           "origin": "toha"
         },
@@ -313,30 +297,25 @@
           "mode": "100644",
           "origin": "toha"
         },
-        ".github/workflows/publish-github-release.yml": {
-          "blob": "689517ecc5cc24c9c81f58c7f01a28ecc17df8a3",
-          "mode": "100644",
-          "origin": "toha"
-        },
         ".github/workflows/release.yml": {
-          "blob": "a05c6fa7d49400af0c8ac8e46dad594cf7968833",
+          "blob": "ee2f5db029715a50e84a4090bb3c07279223792d",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/workflows/smoke.yml": {
-          "blob": "460ab5f9656b949cfb85fb99903284b160db806d",
+          "blob": "57e57d04005f77edffcc9b615669b7318054baa5",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/workflows/version.yml": {
-          "blob": "02511a24f6a30a8fe8e7ea12bd1a3da71351ff24",
+          "blob": "493a1ff50c19d31057fe9a423563f87e5ee619c3",
           "mode": "100644",
           "origin": "toha"
         }
       },
       "source": "gh:wyrd-company/intentional-release#templates/release-chain",
       "target": ".",
-      "template": "gh:wyrd-company/intentional-release@f8de2d66b32ecf98f1d95e9d5e8b77bd4e873299#templates/release-chain",
+      "template": "gh:wyrd-company/intentional-release@1570c918c2b2f65a501d6f9310f5da04059dadf5#templates/release-chain",
       "template_version": "0.5.0"
     }
   ]

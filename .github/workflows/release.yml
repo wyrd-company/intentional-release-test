@@ -65,20 +65,6 @@ jobs:
     with:
       release: ${{ inputs.release }}
 
-  smoke-github-release:
-    needs: [claim, build]
-    if: >-
-      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
-      fromJSON(inputs.plan).targets['github-release'].kind == 'github-release'
-    permissions:
-      contents: write # GitHub lists draft releases only to callers with push access.
-      packages: read # pulls candidate container images from GHCR for smoke testing.
-    uses: ./.github/workflows/smoke.yml
-    with:
-      release: ${{ inputs.release }}
-      step: "smoked:github-release"
-      staged: ${{ needs.build.outputs.staged }}
-
   smoke-ghcr:
     needs: [claim, build]
     if: >-
@@ -93,188 +79,76 @@ jobs:
       step: "smoked:ghcr"
       staged: ${{ needs.build.outputs.staged }}
 
-  request-approval:
-    name: Request production approval
-    needs: [claim, build, smoke-github-release, smoke-ghcr]
+  publish-ghcr:
+    needs: [claim, build, smoke-ghcr]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).targets['ghcr'].kind == 'ghcr'
+    permissions:
+      contents: write
+      packages: write # tags the verified container digest on GHCR
+    uses: ./.github/workflows/publish-ghcr.yml
+    with:
+      release: ${{ inputs.release }}
+      staged: ${{ needs.build.outputs.staged }}
+
+  hook-docs:
+    needs: [claim, build, smoke-ghcr]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
+      fromJSON(inputs.plan).hooks['docs'].release_unit == 'demo-docs'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/docs.yml
+
+  publish-notes:
+    name: Publish the GitHub Release
+    needs: [claim, build, smoke-ghcr, publish-ghcr, hook-docs]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success'
     runs-on: ubuntu-latest
     permissions:
-      id-token: write # authenticates this workflow run to the Intentional Release approval service
+      contents: write # deletes the staged files from the draft GitHub Release and makes it public
     steps:
-      - name: Request production approval
-        env:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions/intentional-release
+      - env:
+          GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ inputs.release }}
           PLAN: ${{ inputs.plan }}
-          COMMIT: ${{ needs.build.outputs.commit }}
           STAGED: ${{ needs.build.outputs.staged }}
-        run: |
-          node --input-type=module <<'EOF'
-          import { appendFileSync } from "node:fs";
+        run: bash .github/actions/intentional-release/staged/publish-notes.sh "$RELEASE"
 
-          const SERVICE = "https://release.intentional.foo";
-          const AUDIENCE = "https://release.intentional.foo";
-          const MAX_ATTEMPTS = 5;
+  announce:
+    needs: [claim, build, smoke-ghcr, publish-ghcr, hook-docs, publish-notes]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/announce.yml
+    with:
+      release: ${{ inputs.release }}
+    secrets:
+      INTENTIONAL_ANNOUNCEMENT_SECRET: ${{ secrets.INTENTIONAL_ANNOUNCEMENT_SECRET }}
 
-          const escapeData = (text) =>
-            String(text)
-              .replaceAll("%", "%25")
-              .replaceAll("\r", "%0D")
-              .replaceAll("\n", "%0A");
-          const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-          const retryDelayMs = (response, attempt) => {
-            const header = response?.headers?.get("retry-after");
-            if (header && /^\d+$/.test(header.trim())) {
-              const seconds = Number.parseInt(header.trim(), 10);
-              return Math.min(Math.max(seconds, 1), 60) * 1000;
-            }
-            return 2000 * 2 ** (attempt - 1);
-          };
-
-          const parseRefusal = async (response) => {
-            let text;
-            try {
-              text = await response.text();
-            } catch (error) {
-              return `response body unreadable: ${error.message}`;
-            }
-            try {
-              const parsed = JSON.parse(text);
-              if (parsed && typeof parsed.error === "string" && typeof parsed.detail === "string") {
-                return `${parsed.error}: ${parsed.detail}`;
-              }
-            } catch {}
-            return text.trim() || response.statusText || "no error detail";
-          };
-
-          const requestOidcToken = async () => {
-            const requestUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
-            const requestToken = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
-            if (!requestUrl || !requestToken) {
-              throw Object.assign(
-                new Error("GitHub Actions OIDC credentials are unavailable; request-approval requires id-token: write."),
-                { retryable: false },
-              );
-            }
-            const url = new URL(requestUrl);
-            url.searchParams.set("audience", AUDIENCE);
-            let response;
-            try {
-              response = await fetch(url, {
-                headers: { Authorization: `Bearer ${requestToken}` },
-                signal: AbortSignal.timeout(30_000),
-              });
-            } catch (error) {
-              throw Object.assign(
-                new Error(`Could not request a GitHub Actions OIDC token: ${error.message}`),
-                { retryable: true },
-              );
-            }
-            if (!response.ok) {
-              let detail = "";
-              try {
-                detail = (await response.text()).trim();
-              } catch (error) {
-                detail = `response body unreadable: ${error.message}`;
-              }
-              throw Object.assign(
-                new Error(`GitHub Actions OIDC token request failed with HTTP ${response.status}${detail ? `: ${detail}` : ""}`),
-                { retryable: response.status === 429 || response.status >= 500, response },
-              );
-            }
-            const data = await response.json();
-            if (!data || typeof data.value !== "string" || data.value === "") {
-              throw Object.assign(
-                new Error("GitHub Actions OIDC token response did not include a token."),
-                { retryable: true },
-              );
-            }
-            return data.value;
-          };
-
-          const main = async () => {
-            const release = process.env.RELEASE ?? "";
-            const commit = process.env.COMMIT ?? "";
-            if (!release || !commit || !process.env.PLAN) {
-              throw new Error("Missing required approval request inputs (release, plan, commit).");
-            }
-            let plan;
-            try {
-              plan = JSON.parse(process.env.PLAN);
-            } catch (error) {
-              throw new Error(`Could not parse plan JSON: ${error.message}`);
-            }
-            const needsStaged = Object.values(plan?.targets ?? {}).some(
-              (target) => target?.kind !== "github-action-major-tag",
-            );
-            let staged;
-            if (!process.env.STAGED) {
-              if (needsStaged) {
-                throw new Error("Missing required staged output from build.");
-              }
-              staged = { targets: {} };
-            } else {
-              try {
-                staged = JSON.parse(process.env.STAGED);
-              } catch (error) {
-                throw new Error(`Could not parse staged JSON: ${error.message}`);
-              }
-            }
-            const payload = JSON.stringify({ release, plan, commit, staged });
-            let lastError = "unknown error";
-            for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
-              let response;
-              try {
-                const token = await requestOidcToken();
-                response = await fetch(`${SERVICE}/v1/approvals`, {
-                  method: "POST",
-                  headers: {
-                    Authorization: `Bearer ${token}`,
-                    "Content-Type": "application/json",
-                    Accept: "application/json",
-                  },
-                  body: payload,
-                  signal: AbortSignal.timeout(30_000),
-                });
-              } catch (error) {
-                if (error.retryable === false) {
-                  throw error;
-                }
-                lastError = error.message;
-                if (attempt < MAX_ATTEMPTS) {
-                  const delay = retryDelayMs(error.response, attempt);
-                  console.log(`Approval request attempt ${attempt}/${MAX_ATTEMPTS} failed (${lastError}); retrying in ${delay}ms.`);
-                  await wait(delay);
-                  continue;
-                }
-                throw new Error(`Approval request failed after ${MAX_ATTEMPTS} attempts: ${lastError}. Re-run failed jobs on release.yml to try again.`);
-              }
-              if (response.status === 202) {
-                const message = `Requested production approval for ${release} at ${commit}. Approve or abandon the release on the Intentional Release check run.`;
-                console.log(message);
-                if (process.env.GITHUB_STEP_SUMMARY) {
-                  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${message}\n\n`);
-                }
-                return;
-              }
-              const detail = await parseRefusal(response);
-              if (response.status === 429 || response.status >= 500) {
-                lastError = `HTTP ${response.status} (${detail})`;
-                if (attempt < MAX_ATTEMPTS) {
-                  const delay = retryDelayMs(response, attempt);
-                  console.log(`Approval request attempt ${attempt}/${MAX_ATTEMPTS} got ${lastError}; retrying in ${delay}ms.`);
-                  await wait(delay);
-                  continue;
-                }
-                throw new Error(`Approval service did not accept the request after ${MAX_ATTEMPTS} attempts (${lastError}). Re-run failed jobs on release.yml to try again.`);
-              }
-              throw new Error(`Approval service refused POST /v1/approvals with HTTP ${response.status} (${detail}).`);
-            }
-          };
-
-          main().catch((error) => {
-            console.log(`::error::${escapeData(error.message)}`);
-            process.exitCode = 1;
-          });
-          EOF
+  end:
+    name: End the release
+    needs: [claim, build, smoke-ghcr, publish-ghcr, hook-docs, publish-notes, announce]
+    if: >-
+      !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # deletes the in-flight mark and the release's claim
+      actions: write # starts version.yml for the next release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions/intentional-release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: bash .github/actions/intentional-release/release/end.sh "$RELEASE" "$DEFAULT_BRANCH"

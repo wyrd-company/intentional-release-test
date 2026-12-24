@@ -15,6 +15,15 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Fail while a planted fault exists
+      shell: bash
+      env:
+        RELEASE: ${{ inputs.release }}
+      run: |
+        if [[ "$GITHUB_RUN_ATTEMPT" == 1 ]] && git ls-remote --exit-code "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/heads/test-fault/announce-$RELEASE" >/dev/null; then
+          echo "::error::Planted fault: test-fault/announce-$RELEASE exists and this is the run's first attempt."
+          exit 1
+        fi
     - name: Announce
       shell: bash
       env:

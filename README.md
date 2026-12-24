@@ -19,3 +19,5 @@ To release a unit, add an intent, such as `intentional add --release-unit demo:m
 ### Planted faults
 
 While the branch `test-fault/hook-<tag>` exists, the hook fails on the first attempt of the run at that tag. While `test-fault/smoke-<version>` exists, the smoke test of `demo` does the same. Re-run the failed jobs to continue the release.
+
+While `test-fault/announce-<tag>` exists, the announcement fails the same way. While `test-early/<tag>` exists, the hook publishes the draft GitHub Release itself.
