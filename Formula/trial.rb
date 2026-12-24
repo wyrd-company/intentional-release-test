@@ -1,0 +1,2 @@
+class Trial < Formula
+end
