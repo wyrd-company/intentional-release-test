@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+### Fixes
+
+- Release the image after approval in GitHub.
+
 ## 0.1.2
 
 ### Features
