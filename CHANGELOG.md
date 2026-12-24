@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.12
+
+### Fixes
+
+- Greet by name.
+
 ## 0.0.11
 
 ### Fixes
