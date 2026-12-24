@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6
+
+### Fixes
+
+- Let the hook publish the GitHub Release first.
+
 ## 0.1.5
 
 ### Fixes
