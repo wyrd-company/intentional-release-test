@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+### Fixes
+
+- Explain the image.
+
 ## 0.1.2
 
 ### Fixes
