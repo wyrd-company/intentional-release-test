@@ -1,4 +1,4 @@
-$schema: https://intentional.foo/schemas/config.yml
+$schema: https://intentional.foo/schemas/0.2/config
 contract: contract-2
 release-units:
   demo:
@@ -11,3 +11,25 @@ release-units:
       primary:
         role: primary
         template: "{version}"
+  demo-docs:
+    path: docs
+    projections:
+      - adapter: yaml
+        file: docs.yml
+        pointer: /version
+        mode: committed
+    tags:
+      primary:
+        role: primary
+        template: "{id}@{version}"
+  image:
+    path: image
+    projections:
+      - adapter: yaml
+        file: image.yml
+        pointer: /version
+        mode: committed
+    tags:
+      primary:
+        role: primary
+        template: "{id}@{version}"

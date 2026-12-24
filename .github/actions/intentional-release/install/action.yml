@@ -1,6 +1,6 @@
 name: Install Intentional
 description: >-
-  Installs the Intentional release this template pins, checked against the SHA-256 digest the template records for it, and puts it on PATH. With yq set to true, installs the pinned yq the same way. Runs on Linux.
+  Installs the Intentional CLI this repository records in .github/actions/intentional/action.yml, after checking that its tag is a stable, published, immutable release in the template's compatibility line and not older than its minimum, with the archive digest from GitHub's verified release attestation, and puts it on PATH. With yq set to true, also installs the pinned yq, checked against the SHA-256 digests the template records for it. Runs on Linux.
 inputs:
   yq:
     description: true to install the pinned yq as well, which version.yml reads workflow files with when it checks the release hooks.
@@ -9,28 +9,18 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Install Intentional 0.5.1
+    - id: pin
+      name: Check the recorded Intentional CLI
       shell: bash
       env:
-        INTENTIONAL_VERSION: "0.5.1"
-        INTENTIONAL_SHA256_X86_64: "b3334f08c692bb79c34e53bb7528666fa74726453723f5eed5b002f0118658d2"
-        INTENTIONAL_SHA256_ARM64: "e445b2d8a1dabe3b5172f4c9c914826c4b2c92ccabd3e8fc02f9d2a2dc978033"
-      run: |
-        set -euo pipefail
-        case "$(uname -s)-$(uname -m)" in
-          Linux-x86_64) asset=intentional-linux-x86_64; digest="$INTENTIONAL_SHA256_X86_64" ;;
-          Linux-aarch64 | Linux-arm64) asset=intentional-linux-arm64; digest="$INTENTIONAL_SHA256_ARM64" ;;
-          *) echo "::error::Intentional is installed on Linux x86_64 or arm64 runners only."; exit 1 ;;
-        esac
-        directory="$RUNNER_TEMP/intentional-$INTENTIONAL_VERSION"
-        mkdir -p "$directory"
-        curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
-          --retry 5 --retry-all-errors --output "$directory/$asset.tar.gz" \
-          "https://github.com/wyrd-company/intentional/releases/download/$INTENTIONAL_VERSION/$asset.tar.gz"
-        echo "$digest  $directory/$asset.tar.gz" | sha256sum --check --strict
-        tar --extract --gzip --file "$directory/$asset.tar.gz" --directory "$directory" --strip-components 1 "$asset/intentional"
-        echo "$directory" >> "$GITHUB_PATH"
-        "$directory/intentional" --version
+        GH_TOKEN: ${{ github.token }}
+        INTENTIONAL_REPOSITORY: "wyrd-company/intentional-cli"
+        INTENTIONAL_LINE: "0.6"
+        INTENTIONAL_MINIMUM: "0.6.3"
+      run: bash "$GITHUB_ACTION_PATH/check-pin.sh" .github/actions/intentional/action.yml
+    - uses: ./.github/actions/intentional
+      with:
+        archive-sha256: ${{ steps.pin.outputs.archive-sha256 }}
     - name: Install yq 4.54.3
       if: inputs.yq == 'true'
       shell: bash
@@ -48,7 +38,7 @@ runs:
         directory="$RUNNER_TEMP/yq-$YQ_VERSION"
         mkdir -p "$directory"
         curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
-          --retry 5 --retry-all-errors --output "$directory/yq" \
+          --retry 5 --retry-all-errors --connect-timeout 20 --max-time 300 --retry-max-time 120 --output "$directory/yq" \
           "https://github.com/mikefarah/yq/releases/download/v$YQ_VERSION/$asset"
         echo "$digest  $directory/yq" | sha256sum --check --strict
         chmod +x "$directory/yq"

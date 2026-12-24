@@ -1,0 +1,4 @@
+FROM busybox:1.37.0
+ARG VERSION
+ENV DEMO_VERSION=$VERSION
+CMD ["sh", "-c", "echo image $DEMO_VERSION"]

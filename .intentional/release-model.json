@@ -37,6 +37,58 @@
           "template": "{version}"
         }
       }
+    },
+    "demo-docs": {
+      "changelog": "docs/CHANGELOG.md",
+      "depends_on": [],
+      "disposition": "managed",
+      "ecosystems": [],
+      "path": "docs",
+      "projections": [
+        {
+          "adapter": "yaml",
+          "file": "docs.yml",
+          "generic": true,
+          "mode": "committed",
+          "pointer": "/version",
+          "workspace_file": "docs/docs.yml"
+        }
+      ],
+      "release_record": "required",
+      "sources": [],
+      "tags": {
+        "primary": {
+          "role": "primary",
+          "tag_after": [],
+          "template": "{id}@{version}"
+        }
+      }
+    },
+    "image": {
+      "changelog": "image/CHANGELOG.md",
+      "depends_on": [],
+      "disposition": "managed",
+      "ecosystems": [],
+      "path": "image",
+      "projections": [
+        {
+          "adapter": "yaml",
+          "file": "image.yml",
+          "generic": true,
+          "mode": "committed",
+          "pointer": "/version",
+          "workspace_file": "image/image.yml"
+        }
+      ],
+      "release_record": "required",
+      "sources": [],
+      "tags": {
+        "primary": {
+          "role": "primary",
+          "tag_after": [],
+          "template": "{id}@{version}"
+        }
+      }
     }
   },
   "workspace_tags": {}

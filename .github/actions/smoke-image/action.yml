@@ -1,0 +1,15 @@
+name: Smoke test the demo image
+description: Runs the candidate image by its digest.
+inputs:
+  image: { description: The image, required: true }
+  digest: { description: The manifest digest, required: true }
+  image-ref: { description: The image by digest, required: true }
+  version: { description: The release unit's version, required: true }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        REF: ${{ inputs.image-ref }}
+        VERSION: ${{ inputs.version }}
+      run: test "$(docker run --rm "$REF")" = "image $VERSION"

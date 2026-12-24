@@ -1,7 +1,6 @@
-# The checkpoint's release hook docs: Intentional Release runs it through
-# run-docs.yml in each release of demo, once the GitHub Release serves it.
-# For the checkpoint's retry scenarios it fails on a run's first attempt while
-# the branch test-fault/hook-<tag> exists.
+# The release hook docs, which a release's run calls when it carries demo-docs.
+# It fails on a run's first attempt while the branch test-fault/hook-<tag>
+# exists.
 name: Publish demo docs
 
 on:
