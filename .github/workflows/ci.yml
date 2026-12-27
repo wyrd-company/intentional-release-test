@@ -26,3 +26,5 @@ jobs:
         uses: ./
         with:
           greeting: ci
+      - name: Test the Python package
+        run: PYTHONPATH=python/src python3 -m unittest discover -s python/tests -v
