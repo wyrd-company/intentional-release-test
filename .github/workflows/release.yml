@@ -60,40 +60,38 @@ jobs:
       contents: write # stages the files on the draft GitHub Release
       id-token: write # attests the staged files' build provenance in a public repository
       attestations: write
-      packages: write # pushes candidate images and OCI build provenance to GHCR
     uses: ./.github/workflows/build.yml
     with:
       release: ${{ inputs.release }}
 
-  smoke-ghcr:
+  smoke-pypi:
     needs: [claim, build]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
-      fromJSON(inputs.plan).targets['ghcr'].kind == 'ghcr'
+      fromJSON(inputs.plan).targets['pypi'].kind == 'pypi'
     permissions:
       contents: write # GitHub lists draft releases only to callers with push access.
-      packages: read # pulls candidate container images from GHCR for smoke testing.
     uses: ./.github/workflows/smoke.yml
     with:
       release: ${{ inputs.release }}
-      step: "smoked:ghcr"
+      step: "smoked:pypi"
       staged: ${{ needs.build.outputs.staged }}
 
-  publish-ghcr:
-    needs: [claim, build, smoke-ghcr]
+  publish-pypi:
+    needs: [claim, build, smoke-pypi]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
-      fromJSON(inputs.plan).targets['ghcr'].kind == 'ghcr'
+      fromJSON(inputs.plan).targets['pypi'].kind == 'pypi'
     permissions:
       contents: write
-      packages: write # tags the verified container digest on GHCR
-    uses: ./.github/workflows/publish-ghcr.yml
+      id-token: write # the registry trusts the run's OIDC token through trusted publishing
+    uses: ./.github/workflows/publish-pypi.yml
     with:
       release: ${{ inputs.release }}
       staged: ${{ needs.build.outputs.staged }}
 
   hook-docs:
-    needs: [claim, build, smoke-ghcr]
+    needs: [claim, build, smoke-pypi]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success' &&
       fromJSON(inputs.plan).hooks['docs'].release_unit == 'demo-docs'
@@ -103,12 +101,12 @@ jobs:
 
   publish-notes:
     name: Publish the GitHub Release
-    needs: [claim, build, smoke-ghcr, publish-ghcr, hook-docs]
+    needs: [claim, build, smoke-pypi, publish-pypi, hook-docs]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success'
     runs-on: ubuntu-latest
     permissions:
-      contents: write # deletes the staged files from the draft GitHub Release and makes it public
+      contents: write # publishes the GitHub Release and removes staged files by default
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -122,7 +120,7 @@ jobs:
         run: bash .github/actions/intentional-release/staged/publish-notes.sh "$RELEASE"
 
   announce:
-    needs: [claim, build, smoke-ghcr, publish-ghcr, hook-docs, publish-notes]
+    needs: [claim, build, smoke-pypi, publish-pypi, hook-docs, publish-notes]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success'
     permissions:
@@ -135,7 +133,7 @@ jobs:
 
   end:
     name: End the release
-    needs: [claim, build, smoke-ghcr, publish-ghcr, hook-docs, publish-notes, announce]
+    needs: [claim, build, smoke-pypi, publish-pypi, hook-docs, publish-notes, announce]
     if: >-
       !failure() && !cancelled() && needs.claim.outputs.claimed == 'true' && needs.build.result == 'success'
     runs-on: ubuntu-latest

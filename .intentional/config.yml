@@ -7,6 +7,9 @@ release-units:
       - adapter: npm
         file: package.json
         mode: committed
+      - adapter: python
+        file: python/pyproject.toml
+        mode: committed
     tags:
       primary:
         role: primary

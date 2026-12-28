@@ -8,7 +8,7 @@ The repository holds three small release units that the [release chain template]
 
 | Release unit | What it is |
 | --- | --- |
-| `demo` | The program in `bin/demo` and the Action in `action.yml`. Its tags are bare versions, such as `0.1.0`. |
+| `demo` | The program in `bin/demo`, the Action in `action.yml`, and the Python package in `python/` (`wyrd-intentional-release-test`). Its tags are bare versions, such as `0.1.0`. |
 | `demo-docs` | `docs/`, released through the hook `docs.yml`, which writes to its job summary and publishes nothing. |
 | `image` | `image/`, a container image on `ghcr.io/wyrd-company/intentional-release-test/issue-188`. |
 

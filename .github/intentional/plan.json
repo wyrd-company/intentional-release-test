@@ -1,12 +1,14 @@
 {
   "targets": {
-    "ghcr": {
-      "kind": "ghcr",
-      "release_unit": "image",
+    "pypi": {
+      "kind": "pypi",
+      "release_unit": "demo",
       "follows": [],
       "consumer_path": {
-        "image": "wyrd-company/intentional-release-test/issue-188",
-        "registry": "ghcr.io"
+        "packages": [
+          "wyrd-intentional-release-test"
+        ],
+        "registry": "https://test.pypi.org"
       }
     }
   },
@@ -19,8 +21,8 @@
   "environments": [],
   "workflows": {
     "built": "build.yml",
-    "smoked:ghcr": "smoke.yml",
-    "published:ghcr": "publish-ghcr.yml",
+    "smoked:pypi": "smoke.yml",
+    "published:pypi": "publish-pypi.yml",
     "ran:docs": "docs.yml",
     "announced": "announce.yml"
   }

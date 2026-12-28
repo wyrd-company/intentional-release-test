@@ -3,20 +3,24 @@
   "applications": [
     {
       "answers": {
-        "after_apply": null,
+        "after_apply": "",
         "announce": true,
         "announce_recipe": "./.github/actions/announce-release",
         "approval": false,
         "ci_workflow": "CI",
-        "cloudflare_worker": false,
-        "ghcr_build_recipe": "./.github/actions/build-image",
-        "ghcr_floating_tags": true,
-        "ghcr_image": "wyrd-company/intentional-release-test/issue-188",
-        "ghcr_smoke_recipe": "./.github/actions/smoke-image",
-        "ghcr_unit": "image",
+        "deploy_target": "none",
         "hooks": [
           "docs docs.yml demo-docs permissions=contents:write"
         ],
+        "keep_staged_files": false,
+        "pypi_build_recipe": "",
+        "pypi_packages": [
+          "wyrd-intentional-release-test"
+        ],
+        "pypi_python_version": "",
+        "pypi_registry": "testpypi",
+        "pypi_smoke_recipe": "",
+        "pypi_unit": "demo",
         "release_model": {
           "$schema": "https://intentional.foo/schemas/release-model/1",
           "paths": {
@@ -34,7 +38,8 @@
               "depends_on": [],
               "disposition": "managed",
               "ecosystems": [
-                "npm"
+                "npm",
+                "python"
               ],
               "path": ".",
               "projections": [
@@ -45,6 +50,14 @@
                   "mode": "committed",
                   "native_identity": "intentional-release-checkpoint-demo",
                   "workspace_file": "package.json"
+                },
+                {
+                  "adapter": "python",
+                  "file": "python/pyproject.toml",
+                  "generic": false,
+                  "mode": "committed",
+                  "native_identity": "wyrd-intentional-release-test",
+                  "workspace_file": "python/pyproject.toml"
                 }
               ],
               "release_record": "required",
@@ -114,10 +127,10 @@
         },
         "requires_pull_requests": false,
         "targets": [
-          "ghcr"
+          "pypi"
         ]
       },
-      "commit": "7b280d9edc13a6820ef94599b5f859c576a2c901",
+      "commit": "dad8a0490230aeabf1435e9ec26ee8dc823f5418",
       "context": {},
       "generated": "2026-12-23T20:36:15.045150329-08:00[America/Los_Angeles]",
       "parts": [],
@@ -137,8 +150,8 @@
           "mode": "100644",
           "origin": "toha"
         },
-        ".github/actions/intentional-release/builds/stage-image.sh": {
-          "blob": "55e26d8bb6516f0f3c25cb2316295a5684178285",
+        ".github/actions/intentional-release/builds/pypi.py": {
+          "blob": "29948fb58ea84ce370bea6140af145d4687f3903",
           "mode": "100644",
           "origin": "toha"
         },
@@ -153,7 +166,7 @@
           "origin": "toha"
         },
         ".github/actions/intentional-release/cut/cut.sh": {
-          "blob": "ad46e77a7e1f9b6406414b64293721066739399d",
+          "blob": "ea9fb2bcae86e767cbfd2d3976f03631b5b138d9",
           "mode": "100644",
           "origin": "toha"
         },
@@ -173,12 +186,17 @@
           "origin": "toha"
         },
         ".github/actions/intentional-release/describe/describe.sh": {
-          "blob": "d3adea5cc9cc6c4f278ff59666d0877c3874a3be",
+          "blob": "43520f1df5bca4480d5574a7757a1c85a75ead29",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/actions/intentional-release/download/smoke-homebrew.sh": {
-          "blob": "f82e77dc599fb4ac0e1cbd659f1253b2e80208f2",
+          "blob": "bb31c62ad077df6bcc734f5a17bbc9f53ecb33e3",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/download/smoke-pypi.py": {
+          "blob": "d9c204b2245b3d450e0a75c2a07783b58661ca16",
           "mode": "100644",
           "origin": "toha"
         },
@@ -197,13 +215,18 @@
           "mode": "100644",
           "origin": "toha"
         },
-        ".github/actions/intentional-release/publish/ghcr.sh": {
-          "blob": "321805db01d12cde29168ff55da3732a6b6bae4a",
+        ".github/actions/intentional-release/publish/pypi.sh": {
+          "blob": "3345fb87ac69cf221b71b5787b8f0370a5e1df9a",
+          "mode": "100644",
+          "origin": "toha"
+        },
+        ".github/actions/intentional-release/publish/registry-wait.sh": {
+          "blob": "070d25436b29266506b5a43da7689b5cd0a66d9b",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/actions/intentional-release/release-targets.jq": {
-          "blob": "cbea90985820544e5641a05cd9ed61aed5a7487f",
+          "blob": "431d5307b954b786499aa043ec961d68cc4f54ae",
           "mode": "100644",
           "origin": "toha"
         },
@@ -213,7 +236,7 @@
           "origin": "toha"
         },
         ".github/actions/intentional-release/release/end.sh": {
-          "blob": "c6315d49751af5f371889a1672b59a0c4befc058",
+          "blob": "2dd03e56b47f199b1a01be1863df3eaf1148afd0",
           "mode": "100644",
           "origin": "toha"
         },
@@ -228,17 +251,17 @@
           "origin": "toha"
         },
         ".github/actions/intentional-release/stage/action.yml": {
-          "blob": "c18ccb02bed0c4cd08a5a32748458b5099a59cb0",
+          "blob": "a18627e44eb3878ab4c5c5b8e3d39f6f8f6a20dd",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/actions/intentional-release/stage/index.mjs": {
-          "blob": "47c6ee2771ead625a4369f279414352bb9c5535f",
+          "blob": "665ba81d575f42163ecc0a75b27445c043e93ec4",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/actions/intentional-release/staged/check-draft.sh": {
-          "blob": "05778e23c4edb778a5ee1666e35de2b0a52c47d1",
+          "blob": "a8ab6249f01ebb8a8a0de6e13ab381ca621f7f41",
           "mode": "100644",
           "origin": "toha"
         },
@@ -248,12 +271,12 @@
           "origin": "toha"
         },
         ".github/actions/intentional-release/staged/publish-notes.sh": {
-          "blob": "c01d4c9cf02b41174e6a34f31d88bb485cd83343",
+          "blob": "f275632ebdb72adffe65c5cbe4d6f41e4cb849b2",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/actions/intentional-release/standalone-refs.sh": {
-          "blob": "345958c40c4bdc63c001a6ca89ce404b937630de",
+          "blob": "3c6892515fd2385a5de4be2f08a1efa71de4fa9d",
           "mode": "100644",
           "origin": "toha"
         },
@@ -268,7 +291,7 @@
           "origin": "toha"
         },
         ".github/intentional/plan.json": {
-          "blob": "6cf681fac704ee32e0c5f7cccb7573ac28567b68",
+          "blob": "95ba370796609e30dbb8b4fae6c5c2973edcaf84",
           "mode": "100644",
           "origin": "toha"
         },
@@ -288,22 +311,22 @@
           "origin": "toha"
         },
         ".github/workflows/build.yml": {
-          "blob": "350acd629fc78e75c293d6d76f9a4fb04963b6ca",
+          "blob": "5bfd57436b59664c0375cb37bacfbc6f11a53896",
           "mode": "100644",
           "origin": "toha"
         },
-        ".github/workflows/publish-ghcr.yml": {
-          "blob": "0e867a3f896eba2d201895dda2d936f4e5cc16cd",
+        ".github/workflows/publish-pypi.yml": {
+          "blob": "a7612d63c0a97f7f8cb2200985d423d202f7f56e",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/workflows/release.yml": {
-          "blob": "ee2f5db029715a50e84a4090bb3c07279223792d",
+          "blob": "679289b4a24852a9f5b6df3b7ad3719b810ba7bc",
           "mode": "100644",
           "origin": "toha"
         },
         ".github/workflows/smoke.yml": {
-          "blob": "57e57d04005f77edffcc9b615669b7318054baa5",
+          "blob": "478c397b26976b325218303793d6b4db910cf0de",
           "mode": "100644",
           "origin": "toha"
         },
@@ -313,10 +336,138 @@
           "origin": "toha"
         }
       },
+      "render_inputs": {
+        "previous": {
+          "answers": {
+            "after_apply": null,
+            "announce": true,
+            "announce_recipe": "./.github/actions/announce-release",
+            "approval": false,
+            "ci_workflow": "CI",
+            "cloudflare_worker": false,
+            "ghcr_build_recipe": "./.github/actions/build-image",
+            "ghcr_floating_tags": true,
+            "ghcr_image": "wyrd-company/intentional-release-test/issue-188",
+            "ghcr_smoke_recipe": "./.github/actions/smoke-image",
+            "ghcr_unit": "image",
+            "hooks": [
+              "docs docs.yml demo-docs permissions=contents:write"
+            ],
+            "release_model": {
+              "$schema": "https://intentional.foo/schemas/release-model/1",
+              "paths": {
+                "config": ".intentional/config.yml",
+                "intents": ".intentional/intents",
+                "model": ".intentional/release-model.json"
+              },
+              "release_groups": {
+                "fixed": [],
+                "linked": []
+              },
+              "release_units": {
+                "demo": {
+                  "changelog": "CHANGELOG.md",
+                  "depends_on": [],
+                  "disposition": "managed",
+                  "ecosystems": [
+                    "npm"
+                  ],
+                  "path": ".",
+                  "projections": [
+                    {
+                      "adapter": "npm",
+                      "file": "package.json",
+                      "generic": false,
+                      "mode": "committed",
+                      "native_identity": "intentional-release-checkpoint-demo",
+                      "workspace_file": "package.json"
+                    }
+                  ],
+                  "release_record": "required",
+                  "sources": [],
+                  "tags": {
+                    "primary": {
+                      "role": "primary",
+                      "tag_after": [],
+                      "template": "{version}"
+                    }
+                  }
+                },
+                "demo-docs": {
+                  "changelog": "docs/CHANGELOG.md",
+                  "depends_on": [],
+                  "disposition": "managed",
+                  "ecosystems": [],
+                  "path": "docs",
+                  "projections": [
+                    {
+                      "adapter": "yaml",
+                      "file": "docs.yml",
+                      "generic": true,
+                      "mode": "committed",
+                      "pointer": "/version",
+                      "workspace_file": "docs/docs.yml"
+                    }
+                  ],
+                  "release_record": "required",
+                  "sources": [],
+                  "tags": {
+                    "primary": {
+                      "role": "primary",
+                      "tag_after": [],
+                      "template": "{id}@{version}"
+                    }
+                  }
+                },
+                "image": {
+                  "changelog": "image/CHANGELOG.md",
+                  "depends_on": [],
+                  "disposition": "managed",
+                  "ecosystems": [],
+                  "path": "image",
+                  "projections": [
+                    {
+                      "adapter": "yaml",
+                      "file": "image.yml",
+                      "generic": true,
+                      "mode": "committed",
+                      "pointer": "/version",
+                      "workspace_file": "image/image.yml"
+                    }
+                  ],
+                  "release_record": "required",
+                  "sources": [],
+                  "tags": {
+                    "primary": {
+                      "role": "primary",
+                      "tag_after": [],
+                      "template": "{id}@{version}"
+                    }
+                  }
+                }
+              },
+              "workspace_tags": {}
+            },
+            "requires_pull_requests": false,
+            "targets": [
+              "ghcr"
+            ]
+          },
+          "exists": true
+        },
+        "projection": 2,
+        "skipped": {
+          "ghcr_build_recipe": "./.github/actions/build-image",
+          "ghcr_floating_tags": true,
+          "ghcr_image": "wyrd-company/intentional-release-test/issue-188",
+          "ghcr_smoke_recipe": "./.github/actions/smoke-image",
+          "ghcr_unit": "image"
+        }
+      },
       "source": "gh:wyrd-company/intentional-release#templates/release-chain",
       "target": ".",
-      "template": "gh:wyrd-company/intentional-release@7b280d9edc13a6820ef94599b5f859c576a2c901#templates/release-chain",
-      "template_version": "0.5.0"
+      "template": "gh:wyrd-company/intentional-release@dad8a0490230aeabf1435e9ec26ee8dc823f5418#templates/release-chain",
+      "template_version": "0.7.0"
     }
   ]
 }

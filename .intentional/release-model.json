@@ -15,7 +15,8 @@
       "depends_on": [],
       "disposition": "managed",
       "ecosystems": [
-        "npm"
+        "npm",
+        "python"
       ],
       "path": ".",
       "projections": [
@@ -26,6 +27,14 @@
           "mode": "committed",
           "native_identity": "intentional-release-checkpoint-demo",
           "workspace_file": "package.json"
+        },
+        {
+          "adapter": "python",
+          "file": "python/pyproject.toml",
+          "generic": false,
+          "mode": "committed",
+          "native_identity": "wyrd-intentional-release-test",
+          "workspace_file": "python/pyproject.toml"
         }
       ],
       "release_record": "required",
