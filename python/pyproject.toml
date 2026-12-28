@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "wyrd-intentional-release-test"
-version = "0.0.12"
+version = "0.0.13"
 description = "Minimal Python package for the Intentional Release Wave 3 TestPyPI Trusted Publishing pilot."
 readme = "README.md"
 requires-python = ">=3.10"

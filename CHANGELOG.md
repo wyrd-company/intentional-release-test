@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.13
+
+### Features
+
+- Pilot TestPyPI publication through release-chain 0.7.0.
+
 ## 0.0.12
 
 ### Fixes
